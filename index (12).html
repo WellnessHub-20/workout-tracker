@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout Tracker | Zest for Health Hub</title>
+<meta name="description" content="A free, phone-friendly workout tracker. Log your sets, reps, weight and cardio. No account needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#002d2c;--muted:#55706c;--accent:#084d49;--mint:#3fc8a8;--soft:#e1f2ed;--bg:#f2f8f6;--line:#cfe3de}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:640px;margin:0 auto;padding:14px 14px 32px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;color:var(--accent);line-height:1.25}
+h1{font-size:1.75rem;margin:.4em 0 .1em}
+h2{font-size:1.25rem;margin:0 0 10px}
+p{margin:.4em 0}
+a{color:var(--accent)}
+.home{font-weight:600;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;min-width:0;min-height:48px;padding:10px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #9dbdb6;border-radius:10px}
+input:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.unit{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+button{min-height:48px;padding:10px 16px;font:600 16px system-ui,sans-serif;border-radius:10px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+.primary{width:100%;margin-top:16px;background:var(--accent);color:#fff}
+.day{margin:16px 0 4px;font-weight:700;color:var(--muted);font-size:14px}
+.entry{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.entry div{flex:1;min-width:0;overflow-wrap:anywhere}
+.entry button{width:48px;padding:0;border-color:var(--line);color:#9b2c2c}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+ul.gear{list-style:none;margin:0;padding:0}
+ul.gear li{border-top:1px solid var(--line);padding:10px 0}
+ul.gear a{display:inline-block;margin-top:6px;background:var(--mint);color:var(--ink);font-weight:600;text-decoration:none;padding:10px 14px;border-radius:8px}
+.note{background:var(--soft);border-left:4px solid var(--accent);padding:10px 12px;font-size:14px;margin:0 0 10px}
+footer{text-align:center;font-size:13px;color:var(--muted)}
+#status{min-height:1.5em;font-weight:600;color:var(--accent);text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="https://zestforhealth.ca/">&larr; Zest for Health Hub</a>
+  <h1>Workout Tracker</h1>
+  <p class="muted">Log your strength and cardio sessions. No account needed.</p>
+
+  <form class="card" id="form">
+    <label for="name">Your name (optional)</label>
+    <input id="name" autocomplete="given-name">
+
+    <label for="date">Date</label>
+    <input id="date" type="date" required>
+
+    <label for="exercise">Exercise</label>
+    <select id="exercise"></select>
+    <div id="otherWrap" hidden>
+      <label for="other">Exercise name</label>
+      <input id="other">
+    </div>
+    <p class="muted" id="last"></p>
+
+    <div class="row">
+      <div><label for="sets">Sets</label><input id="sets" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="reps">Reps</label><input id="reps" type="number" min="0" inputmode="numeric"></div>
+    </div>
+
+    <label for="weight">Weight</label>
+    <div class="unit">
+      <input id="weight" type="number" min="0" step="any" inputmode="decimal">
+      <select id="unit" aria-label="Weight unit"><option>lb</option><option>kg</option></select>
+    </div>
+
+    <div class="row">
+      <div><label for="time">Time (minutes)</label><input id="time" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div><label for="distance">Distance (km)</label><input id="distance" type="number" min="0" step="any" inputmode="decimal"></div>
+    </div>
+
+    <button class="primary" type="submit">Save entry</button>
+    <p id="status" role="status"></p>
+  </form>
+
+  <section class="card">
+    <h2>My log</h2>
+    <p class="muted">Saved only in this browser on this device. Clearing browser data erases it, so download a backup now and then.</p>
+    <div id="log"></div>
+    <div class="tools">
+      <button type="button" id="export">Download backup</button>
+      <button type="button" id="importBtn">Restore backup</button>
+      <input type="file" id="import" accept=".json,application/json" hidden>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Equipment</h2>
+    <p class="note" id="disclosure" hidden>As an Amazon Associate I earn from qualifying purchases. <a href="https://zestforhealth.ca/affiliatedisclosure">Affiliate Disclosure</a></p>
+    <p class="muted">You don't need all of it. Walking, running and bodyweight moves need little or none.</p>
+    <ul class="gear" id="gear"></ul>
+  </section>
+
+  <footer>
+    <p>General information, not medical advice. Check with a health professional before starting a new exercise program.</p>
+    <p>&copy; 2026 Zest for Health Hub &middot; <a href="https://zestforhealth.ca/privacypolicy">Privacy Policy</a></p>
+  </footer>
+</main>
+
+<script>
+// PASTE YOUR AFFILIATE LINKS between the quotes after "link:"
+const EQUIPMENT = [
+  { name: "Exercise mat",            use: "Floor work and stretching",        link: "" },
+  { name: "Adjustable dumbbells",    use: "Presses, rows, curls and squats",  link: "" },
+  { name: "Resistance band set",     use: "Pulls, presses and warm-ups",      link: "" },
+  { name: "Adjustable weight bench", use: "Bench press and supported rows",   link: "" },
+  { name: "Kettlebell",              use: "Swings and goblet squats",         link: "" },
+  { name: "Doorway pull-up bar",     use: "Pull-ups and hanging knee raises", link: "" },
+  { name: "Stability ball",          use: "Core work",                        link: "" },
+  { name: "Jump rope",               use: "Cardio",                           link: "" }
+];
+
+// Edit the exercise list here
+const EXERCISES = {
+  "Upper body": ["Push-up", "Chest press", "Shoulder press", "Row", "Lat pulldown", "Pull-up", "Biceps curl", "Triceps extension"],
+  "Lower body": ["Squat", "Goblet squat", "Lunge", "Deadlift", "Glute bridge", "Leg press", "Leg extension", "Leg curl", "Calf raise"],
+  "Core": ["Plank", "Crunch", "Knee raise", "Stability ball rollout"],
+  "Cardio and mobility": ["Walking", "Running", "Cycling", "Rowing machine", "Jump rope", "Kettlebell swing", "Stretching or yoga"]
+};
+
+const KEY = "zfh-workout-tracker";
+const $ = id => document.getElementById(id);
+const FIELDS = ["sets", "reps", "weight", "time", "distance"];
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.entries)) return d; } catch (e) {}
+  return { name: "", unit: "lb", entries: [] };
+}
+let data = load();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch (e) { $("status").textContent = "This browser is blocking saving. Try outside private mode."; return false; }
+}
+
+function today() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function describe(e) {
+  const parts = [];
+  if (e.sets && e.reps) parts.push(e.sets + " × " + e.reps);
+  else if (e.sets) parts.push(e.sets + " sets");
+  else if (e.reps) parts.push(e.reps + " reps");
+  if (e.weight) parts.push(e.weight + " " + e.unit);
+  if (e.time) parts.push(e.time + " min");
+  if (e.distance) parts.push(e.distance + " km");
+  return parts.join(", ");
+}
+
+const currentExercise = () => $("exercise").value === "Other" ? $("other").value.trim() : $("exercise").value;
+
+function showLast() {
+  $("otherWrap").hidden = $("exercise").value !== "Other";
+  const prev = data.entries.filter(e => e.exercise === currentExercise())
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)[0];
+  $("last").textContent = prev ? "Last time (" + prev.date + "): " + describe(prev) : "";
+}
+
+function render() {
+  const log = $("log");
+  log.textContent = "";
+  if (!data.entries.length) log.append(el("p", "No workouts yet. Save your first entry above."));
+  let day = "";
+  [...data.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).forEach(e => {
+    if (e.date !== day) {
+      day = e.date;
+      log.append(el("div", new Date(day + "T12:00").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric" }), "day"));
+    }
+    const row = el("div", "", "entry"), info = el("div"), del = el("button", "✕");
+    info.append(el("strong", e.exercise), el("br"), el("span", describe(e), "muted"));
+    del.type = "button";
+    del.setAttribute("aria-label", "Delete " + e.exercise);
+    del.onclick = () => {
+      if (!confirm("Delete this " + e.exercise + " entry?")) return;
+      data.entries = data.entries.filter(x => x.id !== e.id);
+      save(); render(); showLast();
+    };
+    row.append(info, del);
+    log.append(row);
+  });
+}
+
+Object.entries(EXERCISES).forEach(([group, list]) => {
+  const g = el("optgroup");
+  g.label = group;
+  list.forEach(x => g.append(el("option", x)));
+  $("exercise").append(g);
+});
+$("exercise").append(el("option", "Other"));
+
+EQUIPMENT.forEach(item => {
+  const li = el("li");
+  li.append(el("strong", item.name), el("br"), el("span", item.use, "muted"));
+  if (item.link) {
+    const a = el("a", "View on Amazon.ca (paid link)");
+    a.href = item.link; a.target = "_blank"; a.rel = "sponsored nofollow noopener";
+    li.append(el("br"), a);
+    $("disclosure").hidden = false;
+  }
+  $("gear").append(li);
+});
+
+$("date").value = today();
+$("name").value = data.name;
+$("unit").value = data.unit;
+$("name").onchange = () => { data.name = $("name").value.trim(); save(); };
+$("unit").onchange = () => { data.unit = $("unit").value; save(); };
+$("exercise").onchange = showLast;
+$("other").oninput = showLast;
+
+$("form").onsubmit = ev => {
+  ev.preventDefault();
+  const exercise = currentExercise();
+  if (!exercise) { $("status").textContent = "Type the exercise name first."; return; }
+  const entry = { id: Date.now(), date: $("date").value, exercise, unit: $("unit").value };
+  FIELDS.forEach(f => entry[f] = $(f).value);
+  if (!FIELDS.some(f => entry[f])) { $("status").textContent = "Fill in at least one number."; return; }
+  data.entries.push(entry);
+  if (!save()) { data.entries.pop(); return; }
+  // Numbers stay filled in so the next set is one tap
+  $("status").textContent = "Saved " + exercise + ".";
+  render(); showLast();
+};
+
+$("export").onclick = () => {
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "workout-backup-" + today() + ".json";
+  document.body.append(a); a.click(); a.remove();
+};
+$("importBtn").onclick = () => $("import").click();
+$("import").onchange = async ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const incoming = JSON.parse(await file.text()).entries.filter(e => e && e.id && typeof e.date === "string" && e.exercise);
+    const have = new Set(data.entries.map(e => e.id));
+    const added = incoming.filter(e => !have.has(e.id));
+    data.entries.push(...added);
+    save(); render(); showLast();
+    alert("Restored " + added.length + " entries.");
+  } catch (e) { alert("That file isn't a workout backup."); }
+  ev.target.value = "";
+};
+
+render();
+showLast();
+</script>
+</body>
+</html>
