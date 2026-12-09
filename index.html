@@ -65,6 +65,11 @@ footer{text-align:center;font-size:13px;color:var(--muted)}
       <button type="button" data-s="60">Rest 60s</button>
       <button type="button" data-s="90">Rest 90s</button>
       <button type="button" data-s="1200">20 min</button>
+      <button type="button" data-s="1200" data-auto="1" style="grid-column:1/-1">20 min: auto exercise and rest</button>
+    </div>
+    <div class="row" id="intervals" hidden style="margin-bottom:10px">
+      <div><label for="work">Exercise</label><select id="work"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+      <div><label for="rest">Rest</label><select id="rest"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
     </div>
     <div class="controls">
       <button type="button" class="primary" id="startPause">Start</button>
@@ -152,7 +157,7 @@ footer{text-align:center;font-size:13px;color:var(--muted)}
 <script>
 // PASTE YOUR AFFILIATE LINKS between the quotes after "link:"
 const EQUIPMENT = [
-  { name: "Home gym machine",        use: "The 20-Minute Better Body Workout (with bench and leg attachments)", link: "" },
+  { name: "Gym machines",            use: "The 20-Minute Better Body Workout (at a gym or on a home gym)", link: "" },
   { name: "Exercise mat",            use: "Floor work and stretching",        link: "" },
   { name: "Adjustable dumbbells",    use: "Presses, rows, curls and squats",  link: "" },
   { name: "Resistance band set",     use: "Pulls, presses and warm-ups",      link: "" },
@@ -175,48 +180,48 @@ const BETTER = "20-Minute Better Body Workout";
 const GUIDE = {
   "Seated Lat Row": {
     "part": "Back",
-    "how": "Sit facing the engine near the leg extension end of the bench with your feet on the footrest and knees bent. Grasp the hand grips with palms facing each other. Initiate the movement by pinching your shoulder blades together, then pull your upper arms downward and backward past your sides, keeping forearms pointing toward the cable. Slowly return to the start position.",
-    "form": "Keep knees bent and feet flat on the footrest. Do not bend your torso forward; keep your chest lifted and maintain spinal alignment."
+    "how": "Use a seated cable row machine. Sit tall with your feet on the footplates and knees slightly bent, holding the handle with palms facing each other. Draw your shoulder blades together, pull the handle toward your lower ribs with elbows close to your sides, then straighten your arms slowly.",
+    "form": "Keep your chest up and torso still. Don't rock backward to move the weight."
   },
   "Rear Delt Row": {
     "part": "Shoulders",
-    "how": "Sit on the bench facing the main engine, grasping the hand grips with palms facing down and arms straight. Sit up straight and bend slightly forward from the hips so your arms are at a 90-degree angle from your torso. Allow your arms to bend slowly as you move your elbows outward and backward until they are slightly behind your shoulders, then reverse.",
-    "form": "Maintain a 70 to 90-degree angle between your upper arms and torso. Keep your knees bent, feet on the floor, chest lifted, and shoulder blades pinched together with good spinal alignment."
+    "how": "Use a seated row machine with a chest pad, or a seated cable row with a bar. Hold with palms facing down and arms straight at about shoulder height. Pull by moving your elbows out to the sides until they are in line with your shoulders, then return slowly.",
+    "form": "Keep your shoulders down away from your ears and your elbows high and wide. Use a lighter weight than for a regular row."
   },
   "Lying Triceps Extension": {
     "part": "Arms",
-    "how": "Lie flat on the bench with your head toward the engine and knees bent with feet on or near the floor. Reach overhead to grasp the long hand grips with palms facing each other in a hammer-style grip with elbows bent and upper arms next to your sides. Keeping your upper arms stationary, straighten your elbows to bring your hands down toward your sides, then slowly return to the start position.",
-    "form": "Keep your abs tight, chest lifted, and maintain a slight curve in your lower back. Stabilize your shoulders and wrists so that only the elbow joint is involved in the motion."
+    "how": "Place a flat bench in front of a low cable pulley and lie with your head toward the machine. Hold a rope or short bar with your upper arms pointing up and elbows bent. Straighten your elbows without moving your upper arms, then lower slowly. Start light, as the handle is above your head.",
+    "form": "Keep your upper arms still, wrists straight and lower back comfortably on the bench."
   },
   "Standing Biceps Curl": {
     "part": "Arms",
-    "how": "Stand in front of the platform facing the engine with a staggered step for stability. Reach up to grasp the hand grips with your arm extended forward (without letting it go completely straight). Keeping your upper arms stationary, slowly curl the handles up and inward toward your shoulders, fully squeezing the bicep, then slowly return.",
-    "form": "Keep your abs tight, chest lifted, and maintain a slight curve in your lower back. Stabilize your shoulders and wrists, allowing only the elbow joint to move."
+    "how": "Use a cable machine with a bar attached to the low pulley. Stand facing it with palms facing up. Bend your elbows to bring the bar toward your shoulders, then lower it slowly until your arms are almost straight.",
+    "form": "Keep your elbows at your sides and don't swing your body."
   },
   "Low Back Extension": {
     "part": "Trunk",
-    "how": "While sitting on the seat pad, move the handles to one side and slide the strap above your forearms near your elbows. Cross your arms in front of your chest, pinch your shoulder blades together, and lean forward from the hips at least 45 degrees. Keeping your chest lifted, move your entire torso backward by pivoting strictly at the hips, then return.",
-    "form": "Keep your knees bent, feet flat on the platform, and shoulder blades pinched. Keep your spine in alignment, chest lifted, abs tight, and a slight arch in your lower back. Move strictly from the hips."
+    "how": "Use a back extension machine. Set the pad across your upper back, put your feet on the platform and fasten the belt if there is one. Start leaning forward, press back against the pad until your torso is upright or slightly past, then return slowly.",
+    "form": "Move from your hips with your back in a natural position. Don't jerk or over-arch, and stop if you feel pain."
   },
   "Resisted Abdominal Crunch": {
     "part": "Trunk",
-    "how": "Pull your torso forward and downward against the resistance by flexing your spine, curling your rib cage toward your pelvis, and then slowly return to the starting position under control.",
-    "form": "Keep your lower back supported or stable, isolate movement to the abdominal region, and avoid pulling with your arms or neck."
+    "how": "Use an abdominal crunch machine. Adjust the seat so the pads or handles sit comfortably, then curl your ribs toward your hips. Pause, and return slowly.",
+    "form": "Let your abdominal muscles do the work. Don't pull with your arms or neck."
   },
   "Bench Press": {
     "part": "Chest",
-    "how": "Sit on the 45-degree incline bench with your head back, knees bent, and feet flat on the floor. Curl the long hand grips up into position with your elbows back and out to your sides. Press straight out away from your chest, and slowly return to the start position.",
-    "form": "Maintain a 90-degree angle between your upper arms and torso throughout the motion. Keep your chest muscles tightened, shoulder blades pinched together, and maintain good spinal alignment."
+    "how": "Use a seated chest press machine. Set the seat so the handles are level with your mid-chest. Press forward until your arms are almost straight, then bring the handles back slowly.",
+    "form": "Keep your back and head against the pad, feet flat and wrists straight. Don't lock your elbows."
   },
   "Leg Extension": {
     "part": "Legs",
-    "how": "Sit on the seat with your legs hooked into the leg extension attachment. Extend your knees upward/forward to straighten your legs against the resistance, pause briefly at full extension, and slowly lower back down under control.",
-    "form": "Keep your back firmly against the seat pad, maintain a stable torso, and avoid using momentum or lifting your hips off the seat during the movement."
+    "how": "Use a leg extension machine. Line your knees up with the machine's pivot and set the roller just above your ankles. Straighten your legs, pause, and lower slowly.",
+    "form": "Keep your back and hips against the seat. Don't kick or snap your knees straight."
   },
   "Leg Curl": {
     "part": "Legs",
-    "how": "Position yourself at the leg curl attachment. Curl your lower legs downward or backward against the resistance by flexing at the knee joint, then slowly return to the starting position.",
-    "form": "Keep your upper body stable, thighs aligned or secured against the pads, and maintain controlled movement throughout the entire range of motion without jerking."
+    "how": "Use a seated or lying leg curl machine. Line your knees up with the pivot and set the roller just above your heels. Bend your knees to pull the roller toward you, pause, and return slowly.",
+    "form": "Keep your thighs and hips against the pads and move without jerking."
   }
 };
 
@@ -382,32 +387,44 @@ $("import").onchange = async ev => {
 };
 
 // Timer: counts from the clock time, so it stays accurate if the phone pauses the page
-let length = 60, left = 60, endAt = 0, tick = null, audio = null, lock = null;
+let length = 60, left = 60, endAt = 0, tick = null, audio = null, lock = null, auto = false, phase = 0;
 const note = $("timerNote").textContent;
 
+// Which exercise or rest period we are in, counting from 0 (even = exercise)
+function period() {
+  const work = +$("work").value, cycle = work + +$("rest").value;
+  const done = length - left, into = done % cycle;
+  const resting = into >= work;
+  return { n: Math.floor(done / cycle) * 2 + (resting ? 1 : 0), resting, remain: Math.min(left, (resting ? cycle : work) - into) };
+}
+const mmss = x => { const s = Math.ceil(x); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 function show() {
-  const s = Math.ceil(left);
-  $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  if (!auto || !left) { $("clock").textContent = mmss(left); return; }
+  const p = period();
+  $("clock").textContent = mmss(p.remain);
+  $("timerNote").textContent = (p.resting ? "REST" : "EXERCISE") + " · round " + (Math.floor(p.n / 2) + 1) + " · " + mmss(left) + " left";
 }
 function stop(label) {
   clearInterval(tick); tick = null;
   $("startPause").textContent = label;
   if (lock) { lock.release().catch(() => {}); lock = null; }
 }
-function setTimer(seconds) {
+function setTimer(seconds, isAuto = auto) {
   stop("Start");
+  auto = isAuto; phase = 0;
+  $("intervals").hidden = !auto;
   length = left = seconds;
   $("clock").classList.remove("done");
   $("timerNote").textContent = note;
-  document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.s === seconds)));
+  document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.s === seconds && !!b.dataset.auto === auto)));
   show();
 }
-function beep() {
-  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+function beep(times = [0, 0.35, 0.7], pitch = 880) {
+  if (navigator.vibrate) navigator.vibrate(times.length > 1 ? [300, 150, 300] : 200);
   if (!audio) return;
-  [0, 0.35, 0.7].forEach(t => {
+  times.forEach(t => {
     const o = audio.createOscillator(), g = audio.createGain();
-    o.frequency.value = 880; g.gain.value = 0.3;
+    o.frequency.value = pitch; g.gain.value = 0.3;
     o.connect(g); g.connect(audio.destination);
     o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.2);
   });
@@ -420,9 +437,13 @@ function update() {
     $("clock").classList.add("done");
     $("timerNote").textContent = "Time's up!";
     beep();
+  } else if (auto) {
+    const p = period();
+    if (p.n !== phase) { phase = p.n; beep([0], p.resting ? 520 : 880); }
   }
 }
-$("presets").onclick = ev => { if (ev.target.dataset.s) setTimer(+ev.target.dataset.s); };
+$("presets").onclick = ev => { if (ev.target.dataset.s) setTimer(+ev.target.dataset.s, !!ev.target.dataset.auto); };
+$("work").onchange = $("rest").onchange = () => setTimer(length);
 $("reset").onclick = () => setTimer(length);
 $("startPause").onclick = () => {
   if (tick) { update(); stop("Resume"); return; }
@@ -434,7 +455,7 @@ $("startPause").onclick = () => {
   tick = setInterval(update, 250);
   $("startPause").textContent = "Pause";
 };
-setTimer(60);
+setTimer(60, false);
 
 render();
 showLast();
